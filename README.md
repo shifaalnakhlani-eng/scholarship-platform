@@ -1,15 +1,34 @@
 # Scholarship Platform
 
-A front-end scholarship management platform prototype presented as a single-page HTML application. It demonstrates a scholarship service interface with landing, sign-in, student dashboard, profile, semester, document, and administrative-style views.
+A scholarship portal built on the original HTML and CSS design. The Python server provides a local SQLite database, student registration, sign-in, applications, private document uploads, and administrator review.
 
-## Main file
+## Preview
 
-- `scholarship-app.html` — contains the page structure, styling, and interface interactions for the prototype.
+![Original scholarship landing page rendered in a browser](previews/landing.png)
 
-## Technologies
+![Student dashboard showing a submitted fictional application](previews/student-dashboard.png)
 
-HTML, CSS, and JavaScript embedded in the HTML file.
+## Run locally
 
-## Project purpose
+Install Python 3.10 or newer. Run these commands from the repository root.
 
-The project demonstrates interface design and front-end prototyping for a scholarship workflow. It should be treated as a demo rather than a production system; authentication, data storage, document handling, and application processing require a secure backend before real use.
+```sh
+python server.py --create-admin reviewer@example.invalid
+python server.py
+```
+
+Open [the local app](http://127.0.0.1:8094). Register as a student from the Login screen, submit an application, and attach supporting files on the Documents page. Sign in as the administrator to review submitted applications and download their attachments. The CLI creates administrators and prompts for the password.
+
+## Data and access
+
+The server stores data in `private/scholarship.sqlite`. Passwords are salted and hashed with scrypt. The server checks roles and record ownership, validates write request tokens, and delivers uploaded files as attachments. PDF, PNG and JPEG are accepted up to 2 MB per file.
+
+This local implementation listens on loopback. Use a TLS reverse proxy, deployment-specific retention and upload scanning before accepting real applications. Semester and GPA records require a separate academic data source.
+
+## Run the tests
+
+```sh
+python -m unittest test_server.py
+```
+
+The workflow tests registration, successful and failed sign-in, application submission, upload validation, private document access, admin-only review, and sign-out using a temporary database.

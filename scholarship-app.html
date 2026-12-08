@@ -190,6 +190,13 @@
   #page-landing .article-card .tags{font-size:0.8rem;color:var(--blue);margin-bottom:8px;}
   #page-landing .article-card h4{font-size:1.02rem;font-weight:600;line-height:1.35;margin:0;}
   #page-landing footer{border-top:1px solid var(--line);padding:34px 40px;text-align:center;color:var(--muted);font-size:0.85rem;}
+
+  [hidden] { display: none !important; }
+  .workflow-card { margin-top: 20px; }
+  .workflow-item { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .workflow-item .btn { margin: 8px 8px 4px 0; }
+  .main textarea, .main select, .main input[type=file] { width: 100%; padding: 10px; margin: 6px 0 12px; font: inherit; }
+  #show-register, #register-form { margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -203,6 +210,7 @@
   <button class="tab" data-page="profile">Profile</button>
   <button class="tab" data-page="semesters">Semesters & GPA</button>
   <button class="tab" data-page="documents">Documents</button>
+  <button class="tab" id="logout" hidden>Sign out</button>
 </div>
 
 <!-- ================= LANDING (full site) ================= -->
@@ -439,13 +447,21 @@
       <div class="login-form-inner">
         <h2 style="margin-bottom:6px;">Log in</h2>
         <p style="margin-bottom:26px;">Enter your details to continue.</p>
-        <form onsubmit="event.preventDefault();goPage('student');">
+        <form id="login-form">
           <label class="field-label">Email</label>
-          <input type="email" placeholder="you@university.edu" required>
+          <input name="email" type="email" autocomplete="username" placeholder="you@university.edu" required>
           <label class="field-label">Password</label>
-          <input type="password" placeholder="Enter your password" required>
+          <input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
           <button class="btn btn-purple" style="width:100%;" type="submit">Log in &rarr;</button>
         </form>
+        <button class="btn btn-outline" type="button" id="show-register">Create student account</button>
+        <form id="register-form" hidden>
+          <label class="field-label">Full name<input name="name" autocomplete="name" required maxlength="100"></label>
+          <label class="field-label">Email<input name="email" type="email" autocomplete="username" required></label>
+          <label class="field-label">Password<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+          <button class="btn btn-purple" type="submit">Create account</button>
+        </form>
+        <p id="auth-status" role="status"></p>
       </div>
     </div>
   </div>
@@ -465,29 +481,13 @@
       <div class="side-foot">🔒 Secured Session</div>
     </aside>
     <main class="main">
-      <div class="main-head">
-        <h1>Welcome back to your academic workspace</h1>
-        <div class="who"><div><div class="name">Eleanor Vance</div><div class="sub">ID: #GEC-99410</div></div><div class="avatar">EV</div></div>
-      </div>
-      <div class="grid3">
-        <div class="card"><div class="eyebrow">CUMULATIVE GPA</div><div class="big">3.42</div><p>Global Requirement: Min. 3.00 GPA</p></div>
-        <div class="card"><div class="eyebrow">ACADEMIC PROGRESS</div><div class="big" style="font-size:1.3rem;">Semester 5 of 8</div><div class="bar-track"><div class="bar-fill" style="width:62.5%;"></div></div><p>62.5% Degree Path Completed</p></div>
-        <div class="card"><div class="eyebrow">SCHOLARSHIP STANDING</div><span class="badge amber">Needs Attention</span><p style="margin-top:10px;">Verify your current term transcript for continuous disbursement.</p></div>
-      </div>
-      <div style="display:flex;gap:14px;margin-bottom:30px;">
-        <button class="btn btn-purple" onclick="goPage('documents')">↑ Upload Documents</button>
-        <button class="btn btn-outline">👁 View Transcript</button>
-      </div>
-      <div class="card">
-        <h2 style="font-size:1.2rem;margin-bottom:14px;">Semester Evaluation & Approval Status</h2>
-        <table>
-          <tr><th>Semester</th><th>Term</th><th>GPA</th><th>Status</th><th>Details</th></tr>
-          <tr><td>Semester 5 (Current)</td><td>Fall 2025</td><td>3.42</td><td><span class="badge amber">Needs Attention</span></td><td><a href="#">View File</a></td></tr>
-          <tr><td>Semester 4</td><td>Spring 2025</td><td>3.68</td><td><span class="badge green">Approved</span></td><td><a href="#">View File</a></td></tr>
-          <tr><td>Semester 3</td><td>Fall 2024</td><td>3.55</td><td><span class="badge green">Approved</span></td><td><a href="#">View File</a></td></tr>
-        </table>
-      </div>
-    </main>
+<h1>Student dashboard</h1><p id="student-name"></p>
+<div class="card"><h2>Apply for a scholarship</h2>
+<form id="application-form"><label class="field-label">Application statement
+<textarea name="statement" minlength="20" maxlength="3500" rows="5" required></textarea></label>
+<button class="btn btn-purple" type="submit">Submit application</button></form></div>
+<div class="card workflow-card"><h2>My applications</h2><div id="student-results"></div></div>
+<p id="student-status" role="status"></p></main>
   </div>
 </section>
 
@@ -504,35 +504,9 @@
       <div class="side-foot">🔒 Secured Session</div>
     </aside>
     <main class="main">
-      <div class="main-head">
-        <div><p style="font-size:0.85rem;">Scholarship Student Management Platform / <strong style="color:var(--ink);">Academic Oversight Control</strong></p></div>
-        <div class="who"><div><div class="name">Dr. Alistair Vance</div><div class="sub">Chief Academic Officer</div></div><div class="avatar">AV</div></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:14px;">
-        <div><h1 style="font-size:1.6rem;margin-bottom:6px;">Scholarship Approvals & Evaluation</h1><p>Evaluate pending student semester transcripts and continuous standing audits.</p></div>
-        <span class="badge red">7 pending reviews</span>
-      </div>
-      <div style="display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap;">
-        <input class="searchbar" placeholder="Search student name, ID or term...">
-        <div class="filters">
-          <button class="filter-btn active">Pending Reviews</button>
-          <button class="filter-btn">Approved</button>
-          <button class="filter-btn">At Risk</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 style="font-size:1.2rem;margin-bottom:14px;">Continuous Evaluation Roster</h2>
-        <table>
-          <tr><th>Name</th><th>University</th><th>GPA</th><th>Status</th><th>Actions</th></tr>
-          <tr><td>Eleanor Vance<div class="sub">#GEC-99410</div></td><td>Oxford University</td><td>3.42</td><td><span class="badge amber">Pending</span></td>
-            <td><button class="btn-green btn">Approve</button> <button class="btn-red-outline btn">Reject</button></td></tr>
-          <tr><td>Clara Oswald<div class="sub">#GEC-98402</div></td><td>University of Toronto</td><td>2.95</td><td><span class="badge red">At Risk</span></td>
-            <td><button class="btn-green btn">Approve</button> <button class="btn-red-outline btn">Reject</button></td></tr>
-          <tr><td>Julian Sterling<div class="sub">#GEC-99321</div></td><td>Harvard University</td><td>3.89</td><td><span class="badge green">Approved</span></td>
-            <td><a href="#">Audit Log</a></td></tr>
-        </table>
-      </div>
-    </main>
+<h1>Admin dashboard</h1><p>Review scholarship applications and supporting documents.</p>
+<div class="card workflow-card"><h2>Applications</h2><div id="admin-results"></div></div>
+<p id="review-status" role="status"></p></main>
   </div>
 </section>
 
@@ -550,30 +524,7 @@
       <div class="side-foot">🔒 Secured Session</div>
     </aside>
     <main class="main">
-      <h1 style="margin-bottom:8px;">Student Profile</h1>
-      <p style="margin-bottom:26px;">Manage your personal, academic, and disbursement details for your active global scholarship.</p>
-      <div class="card">
-        <div class="eyebrow">ACADEMIC & TRAVEL DOSSIER</div>
-        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0 22px;">
-        <div class="profile-grid">
-          <div><div class="avatar-lg"></div><button class="btn btn-outline">Change Photo</button></div>
-          <div>
-            <div class="field-label">Full Name</div><div class="field-box">Eleanor Vance</div>
-            <div class="field-label">University</div><div class="field-box">London School of Economics</div>
-            <div class="field-label">Country of Study</div><div class="field-box">United Kingdom</div>
-          </div>
-          <div>
-            <div class="field-label">Student ID</div><div class="field-box">GEC-99410</div>
-            <div class="field-label">Major</div><div class="field-box">BSc in International Relations</div>
-            <div class="field-label">Travel Date</div><div class="field-box">September 14, 2023</div>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:10px;">
-          <button class="btn btn-outline">Cancel</button>
-          <button class="btn btn-purple">Save Changes</button>
-        </div>
-      </div>
-    </main>
+<h1>Profile</h1><div class="card"><h2 id="profile-name"></h2><p id="profile-email"></p></div></main>
   </div>
 </section>
 
@@ -591,33 +542,7 @@
       <div class="side-foot">🔒 Secured Session</div>
     </aside>
     <main class="main">
-      <div class="main-head">
-        <div><h1 style="margin-bottom:8px;">Semesters & GPA</h1><p>Review your current academic standing, course-by-course grading, and overall graduation progress.</p></div>
-        <div class="card" style="background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;min-width:220px;">
-          <div class="eyebrow" style="color:#e0e7ff;">CUMULATIVE GPA</div>
-          <div class="big">3.85</div>
-          <p style="color:rgba(255,255,255,0.85);">Scholarship Standing: Good</p>
-        </div>
-      </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-          <h2 style="font-size:1.2rem;">Academic Performance Log</h2>
-          <button class="btn btn-outline">Fall Semester 2023 ▾</button>
-        </div>
-        <table>
-          <tr><th>Code</th><th>Course Name</th><th>Credits</th><th>Grade</th></tr>
-          <tr><td>ECON-201</td><td>Intermediate Microeconomics</td><td>4.0</td><td style="color:var(--purple);font-weight:700;">A</td></tr>
-          <tr><td>PSCI-310</td><td>International Political Economy</td><td>3.0</td><td style="color:var(--purple);font-weight:700;">A-</td></tr>
-          <tr><td>MATH-205</td><td>Statistical Methods for Social Sciences</td><td>4.0</td><td style="color:var(--purple);font-weight:700;">B+</td></tr>
-        </table>
-        <div style="margin-top:20px;">
-          <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:700;margin-bottom:6px;">
-            <span>CURRICULAR CREDITS MILESTONE</span><span style="color:var(--purple);">94 of 120 Credits Earned (78% Complete)</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill" style="width:78%;"></div></div>
-        </div>
-      </div>
-    </main>
+<h1>Semesters &amp; GPA</h1><div class="card"><p>Academic records have no configured data source.</p></div></main>
   </div>
 </section>
 
@@ -635,43 +560,26 @@
       <div class="side-foot">🔒 Secured Session</div>
     </aside>
     <main class="main">
-      <div class="main-head">
-        <div><h1 style="margin-bottom:8px;">Upload Documents</h1><p>Submit your official academic certificates and verification records to ensure continuous scholarship standing.</p></div>
-        <div class="card" style="background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;min-width:220px;">
-          <div class="eyebrow" style="color:#e0e7ff;">VERIFICATION STATUS</div>
-          <div class="big">78%</div>
-          <p style="color:rgba(255,255,255,0.85);">Pending Review: 1 Document</p>
-        </div>
-      </div>
-      <div class="card">
-        <h2 style="font-size:1.2rem;">Document Upload Portal</h2>
-        <p>Ensure documents are clear scans of high-resolution digital files.</p>
-        <div class="dropzone">
-          <div class="up-icon">↑</div>
-          <div style="font-weight:700;">Drop files here or click to upload</div>
-          <p>Supported formats: PDF, PNG, JPG (Max 10MB per file)</p>
-        </div>
-      </div>
-      <div class="card" style="margin-top:22px;">
-        <h2 style="font-size:1.2rem;margin-bottom:14px;">Uploaded Files History</h2>
-        <table>
-          <tr><th>Document Name</th><th>Upload Date</th><th>Status</th></tr>
-          <tr><td>📄 Official_Academic_Transcript_Y3.pdf</td><td>Oct 24, 2023</td><td><span class="badge green">Approved</span></td></tr>
-          <tr><td>📄 Enrollment_Verification_Certificate.pdf</td><td>Jan 05, 2024</td><td><span class="badge amber">Pending</span></td></tr>
-          <tr><td>📄 Community_Service_Hours_Log.png</td><td>Dec 12, 2023</td><td><span class="badge red">Rejected</span></td></tr>
-        </table>
-      </div>
-    </main>
+<h1>Documents</h1><p>Attach a PDF, PNG, or JPG of up to 2 MB to a submitted application.</p>
+<div class="card dropzone"><form id="upload-form">
+<label class="field-label">Application<select name="application" required></select></label>
+<label class="field-label">Document<input name="document" type="file" accept=".pdf,.png,.jpg,.jpeg" required></label>
+<button class="btn btn-purple" type="submit">Upload document</button></form></div>
+<div class="card workflow-card"><h2>Uploaded documents</h2><div id="document-results"></div></div>
+<p id="upload-status" role="status"></p></main>
   </div>
 </section>
 
+<script src="app.js"></script>
 <script>
   function goPage(name){
+    name = allowedScholarshipPage(name);
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     document.getElementById('page-'+name).classList.add('active');
     document.querySelector('.tab[data-page="'+name+'"]').classList.add('active');
     window.scrollTo(0,0);
+    scholarshipPageChanged(name);
   }
   document.querySelectorAll('.tab').forEach(btn=>{
     btn.addEventListener('click',()=>goPage(btn.dataset.page));
