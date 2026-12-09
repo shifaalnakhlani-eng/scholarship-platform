@@ -32,3 +32,5 @@ python -m unittest test_server.py
 ```
 
 The workflow tests registration, successful and failed sign-in, application submission, upload validation, private document access, admin-only review, and sign-out using a temporary database.
+
+Playwright also verified the browser registration and sign-in screens and submitted a fictional application through the student dashboard. Preview captures are 3200 by 1960 pixels.
